@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise Ebitda 2024-2025</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3498db;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(52, 73, 94, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .data-table th {
+            background: rgba(41, 128, 185, 0.7);
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table tr:hover {
+            background: rgba(44, 62, 80, 0.5);
+        }
+        
+        .positive {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .highlight-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .highlight {
+            background: rgba(44, 62, 80, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 200px;
+            flex: 1;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .highlight-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .highlight-1 .highlight-value {
+            color: #3498db;
+        }
+        
+        .highlight-2 .highlight-value {
+            color: #2ecc71;
+        }
+        
+        .highlight-3 .highlight-value {
+            color: #e74c3c;
+        }
+        
+        .highlight-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-2 {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        .btn-3 {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .highlight-box {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Análise Ebitda</h1>
+            <div class="subtitle">Desempenho Mensal 2024 vs 2025 | Dados em R$ mil</div>
+            <div class="controls">
+            </div>
+        </header>
+        
+        <div class="highlight-box">
+            <div class="highlight highlight-1">
+                <div class="highlight-label">Maior Crescimento Anual</div>
+                <div class="highlight-value">113.28%</div>
+                <div class="highlight-detail">Janeiro (2025R vs 2024)</div>
+            </div>
+            <div class="highlight highlight-2">
+                <div class="highlight-label">Melhor Desempenho vs Orçado</div>
+                <div class="highlight-value">97.83%</div>
+                <div class="highlight-detail">Junho (2025R vs 2025O)</div>
+            </div>
+            <div class="highlight highlight-3">
+                <div class="highlight-label">Maior Valor Realizado</div>
+                <div class="highlight-value">R$ 3.408</div>
+                <div class="highlight-detail">Junho 2025</div>
+            </div>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Comparativo Mensal de Valores</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Desempenho vs Orçado 2025</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Crescimento vs Ano Anterior</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Dados Detalhados</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>2024</th>
+                            <th>Realizado 2025</th>
+                            <th>2025Rx2024R</th>
+                            <th>% 2025Rx2024R</th>
+                            <th>Orçado 2025</th>
+                            <th>2025Rx2025O</th>
+                            <th>% 2025Rx2025O</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Janeiro</td>
+                            <td>128</td>
+                            <td>273</td>
+                            <td>145</td>
+                            <td class="positive">113,28%</td>
+                            <td>138,00</td>
+                            <td>135</td>
+                            <td class="positive">97,83%</td>
+                        </tr>
+                        <tr>
+                            <td>Fevereiro</td>
+                            <td>606</td>
+                            <td>1.021</td>
+                            <td>415,00</td>
+                            <td class="positive">68,48%</td>
+                            <td>676</td>
+                            <td>345</td>
+                            <td class="negative">51,04%</td>
+                        </tr>
+                        <tr>
+                            <td>Março</td>
+                            <td>1.129</td>
+                            <td>1.522</td>
+                            <td>393,00</td>
+                            <td class="positive">34,81%</td>
+                            <td>1.365</td>
+                            <td>157</td>
+                            <td class="negative">11,50%</td>
+                        </tr>
+                        <tr>
+                            <td>Abril</td>
+                            <td>1.742</td>
+                            <td>2.128</td>
+                            <td>386,00</td>
+                            <td class="positive">22,16%</td>
+                            <td>1.984</td>
+                            <td>144</td>
+                            <td class="negative">7,26%</td>
+                        </tr>
+                        <tr>
+                            <td>Maio</td>
+                            <td>2.218</td>
+                            <td>2.802</td>
+                            <td>584,00</td>
+                            <td class="positive">26,33%</td>
+                            <td>1.531</td>
+                            <td>1.271</td>
+                            <td class="positive">83,02%</td>
+                        </tr>
+                        <tr>
+                            <td>Junho</td>
+                            <td>2.776</td>
+                            <td>3.408</td>
+                            <td>632,00</td>
+                            <td class="positive">22,77%</td>
+                            <td>1.727</td>
+                            <td>1.681</td>
+                            <td class="positive">97,34%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            Apresentação Prof. Antonio Carlos Agosto/2025
+        </footer>
+    </div>
+
+    <script>
+        // Dados para os gráficos
+        const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho'];
+        const data2024 = [128, 606, 1129, 1742, 2218, 2776];
+        const realizado2025 = [273, 1021, 1522, 2128, 2802, 3408];
+        const orcado2025 = [138, 676, 1365, 1984, 1531, 1727];
+        const crescimentoPercentual = [113.28, 68.48, 34.81, 22.16, 26.33, 22.77];
+        const desempenhoOrcado = [97.83, 51.04, 11.50, 7.26, 83.02, 97.34];
+        
+        // Configuração do gráfico de comparação
+        const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+        const comparisonChart = new Chart(comparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: '2024',
+                        data: data2024,
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Realizado 2025',
+                        data: realizado2025,
+                        backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Orçado 2025',
+                        data: orcado2025,
+                        backgroundColor: 'rgba(155, 89, 182, 0.7)',
+                        borderColor: 'rgba(155, 89, 182, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Comparativo de Valores por Mês',
+                        font: {
+                            size: 18
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: R$ ${context.raw.toLocaleString('pt-BR')} mil`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Valores em R$ mil'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Configuração do gráfico de desempenho vs orçado
+        const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(performanceCtx, {
+            type: 'line',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: '% Realizado vs Orçado 2025',
+                        data: desempenhoOrcado,
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(231, 76, 60, 1)',
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Desempenho Realizado vs Orçado',
+                        font: {
+                            size: 18
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw.toFixed(2)}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 0,
+                        title: {
+                            display: true,
+                            text: 'Percentual (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Configuração do gráfico de crescimento
+        const growthCtx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(growthCtx, {
+            type: 'bar',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: '% Crescimento vs 2024',
+                        data: crescimentoPercentual,
+                        backgroundColor: 'rgba(241, 196, 15, 0.7)',
+                        borderColor: 'rgba(241, 196, 15, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Crescimento Anual (2025 vs 2024)',
+                        font: {
+                            size: 18
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw.toFixed(2)}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Percentual de Crescimento (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Funções de controle
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+        }
+        
+        function zoomCharts(factor) {
+            const charts = [comparisonChart, performanceChart, growthChart];
+            charts.forEach(chart => {
+                chart.options.responsive = false;
+                chart.resize();
+            });
+        }
+        
+        // Simular tema claro para demonstração
+        document.body.classList.add('light-theme');
+    </script>
+</body>
+</html>
